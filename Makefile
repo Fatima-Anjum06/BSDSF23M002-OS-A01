@@ -1,12 +1,5 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude -g
-
-SRC = src/main.c src/myStrFunctions.c src/myfilefunctions.c
-BIN = bin/client
-
-all: multifile
-multifile:
-	$(CC) $(CFLAGS) $(SRC) -o $(BIN)
+all:
+	$(MAKE) -C src
 
 clean:
-	rm -f $(BIN)
+	$(MAKE) -C src clean

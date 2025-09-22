@@ -1,52 +1,33 @@
-#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include "../include/myfilefunctions.h"
 
 int wordCount(FILE* file, int* lines, int* words, int* chars) {
-    if (!file || !lines || !words || !chars) return -1;
-    rewind(file);                // start from beginning
-    int c, in_word = 0;
-    *lines = *words = *chars = 0;
-    while ((c = fgetc(file)) != EOF) {
-        (*chars)++;              // count every character
-        if (c == '\n') (*lines)++; 
-        if (isspace(c)) {        // if whitespace, end of a word
-            in_word = 0;
-        } else if (!in_word) {   // new word starts
-            (*words)++;
-            in_word = 1;
-        }
+    if(!file) return -1;
+    int l=0, w=0, c=0;
+    char ch;
+    while((ch = fgetc(file)) != EOF) {
+        c++;
+        if(ch == '\n') l++;
+        if(ch == ' ' || ch == '\n' || ch == '\t') w++;
     }
-    rewind(file);                // reset file pointer for reuse
+    *lines = l;
+    *words = w;
+    *chars = c;
     return 0;
 }
 
 int mygrep(FILE* fp, const char* search_str, char*** matches) {
-    if (!fp || !search_str || !matches) return -1;
-    rewind(fp);
-
-    size_t cap = 8, count = 0;
-    char** arr = malloc(cap * sizeof(char*));  // dynamic array
-    if (!arr) return -1;
-
-    char* line = NULL;
-    size_t len = 0;
-    ssize_t nread;
-    while ((nread = getline(&line, &len, fp)) != -1) {
-        if (strstr(line, search_str)) {   // if substring found
-            if (count == cap) {
-                cap *= 2;                 // grow array if needed
-                arr = realloc(arr, cap * sizeof(char*));
-            }
-            arr[count++] = strdup(line); // save matching line
+    if(!fp || !search_str) return -1;
+    char line[1024];
+    int count = 0;
+    *matches = malloc(sizeof(char*) * 100); // max 100 matches for simplicity
+    while(fgets(line, sizeof(line), fp)) {
+        if(strstr(line, search_str)) {
+            (*matches)[count] = strdup(line);
+            count++;
         }
     }
-    free(line);
-
-    *matches = arr;
-    rewind(fp);
-    return (int)count;   // number of matches found
+    return count;
 }
